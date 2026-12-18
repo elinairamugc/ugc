@@ -1132,8 +1132,24 @@ function ligarVideos(raiz){
 /* Player grande com som */
 function ligarPlayer(){
   var player = document.getElementById('player'), pv = document.getElementById('player-video'), py = document.getElementById('player-yt'), ultimoFoco = null;
+  /* Quanto da gravação a pessoa assistiu (só vídeos próprios; YouTube não informa) */
+  var assistindo = null, maxT = 0;
+  pv.addEventListener('timeupdate', function(){ if(pv.currentTime > maxT) maxT = pv.currentTime; });
+  pv.addEventListener('ended', function(){ maxT = pv.duration || maxT; });
+  function relatarVideo(){
+    try{
+      if(!assistindo) return;
+      var dur = pv.duration, t = assistindo; assistindo = null;
+      if(!dur || !isFinite(dur)) return;
+      var pct = Math.min(100, Math.round(maxT / dur * 100));
+      avisarSoDiversity({acao:'video_visto', titulo:t, pct:pct, segundos:Math.round(maxT)});
+    }catch(e){}
+  }
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') relatarVideo(); });
+  window.addEventListener('pagehide', relatarVideo);
   function abrir(card){
     if(!card.classList.contains('tem-video')) return;
+    relatarVideo();
     ultimoFoco = card;
     document.querySelectorAll('.card video').forEach(function(x){ if(!x.hasAttribute('data-auto')) x.pause(); });
     var yt = card.getAttribute('data-youtube');
@@ -1146,6 +1162,7 @@ function ligarPlayer(){
       pv.src = card.getAttribute('data-video');
       player.classList.add('aberto');
       pv.muted = false; pv.play().catch(function(){});
+      assistindo = String(card.getAttribute('data-titulo')||'').slice(0,120); maxT = 0;
     }
     var ci = card.getAttribute('data-caso'), pc = document.getElementById('player-caso');
     var d = ci !== null ? DADOS.destaques[+ci] : null;
@@ -1164,6 +1181,7 @@ function ligarPlayer(){
   }
   function fechar(){
     if(!player.classList.contains('aberto')) return;
+    relatarVideo();
     pv.pause(); pv.removeAttribute('src'); pv.load();
     py.removeAttribute('src');
     var pc = document.getElementById('player-caso'); pc.hidden = true; pc.innerHTML = '';
@@ -1221,7 +1239,7 @@ function avisarPainel(dados){
 /* Métricas detalhadas no app Diversity: cada visita, até onde desceu, cliques e tempo.
    Sem nome nem e-mail; a cidade vem da rede (aproximada) e o IP não é guardado. */
 var DIVERSITY_METRICAS = 'https://diversity.elairum.com.br/api/public/portfolio/track';
-var TIPOS_DIVERSITY = {visita:'visita', video:'clique_video', capa:'passou_capa', secao:'secao', saida:'saida', whatsapp:'clique_whatsapp', instagram:'clique_instagram', contato:'clique_contato'};
+var TIPOS_DIVERSITY = {visita:'visita', video:'clique_video', video_visto:'video_visto', capa:'passou_capa', secao:'secao', saida:'saida', whatsapp:'clique_whatsapp', instagram:'clique_instagram', contato:'clique_contato'};
 function marcaDoLink(){
   try{
     var m = new URLSearchParams(location.search).get('m');
@@ -1239,7 +1257,7 @@ function avisarDiversity(dados){
       origem_visitante: dados.origem || null,
       meta: { sessao: dados.sessao, visitante: dados.visitante, marca: marcaDoLink(), utm: utm, origem: dados.origem || '',
         aparelho: dados.aparelho, idioma: dados.idioma, idioma_site: (typeof IDIOMA!=='undefined'?IDIOMA:''), fuso: dados.fuso,
-        secao: dados.secao || '', titulo: dados.titulo || '', segundos: dados.segundos, scroll: dados.scroll }
+        secao: dados.secao || '', titulo: dados.titulo || '', segundos: dados.segundos, scroll: dados.scroll, pct: dados.pct }
     });
     if(navigator.sendBeacon && navigator.sendBeacon(DIVERSITY_METRICAS, new Blob([corpo],{type:'text/plain'}))) return;
     fetch(DIVERSITY_METRICAS,{method:'POST',body:corpo,mode:'no-cors',keepalive:true}).catch(function(){});

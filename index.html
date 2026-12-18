@@ -1213,8 +1213,87 @@ function avisarPainel(dados){
     dados.aparelho = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'celular' : 'computador';
     dados.pagina = location.pathname;
     var corpo = JSON.stringify(dados);
+    avisarDiversity(dados);
     if(navigator.sendBeacon && navigator.sendBeacon(PAINEL_METRICAS, new Blob([corpo],{type:'text/plain'}))) return;
     fetch(PAINEL_METRICAS,{method:'POST',body:corpo,mode:'no-cors',keepalive:true}).catch(function(){});
+  }catch(e){}
+}
+/* Métricas detalhadas no app Diversity: cada visita, até onde desceu, cliques e tempo.
+   Sem nome nem e-mail; a cidade vem da rede (aproximada) e o IP não é guardado. */
+var DIVERSITY_METRICAS = 'https://diversity.elairum.com.br/api/public/portfolio/track';
+var TIPOS_DIVERSITY = {visita:'visita', video:'clique_video', capa:'passou_capa', secao:'secao', saida:'saida', whatsapp:'clique_whatsapp', instagram:'clique_instagram', contato:'clique_contato'};
+function marcaDoLink(){
+  try{
+    var m = new URLSearchParams(location.search).get('m');
+    if(m){ sessionStorage.setItem('painelMarca', m.slice(0,60)); return m.slice(0,60); }
+    return sessionStorage.getItem('painelMarca') || '';
+  }catch(e){ return ''; }
+}
+function avisarDiversity(dados){
+  try{
+    var tipo = TIPOS_DIVERSITY[dados.acao]; if(!tipo) return;
+    var utm = ''; try{ utm = new URLSearchParams(location.search).get('utm_source') || ''; }catch(e){}
+    var corpo = JSON.stringify({
+      tipo_evento: tipo,
+      video_id: dados.titulo || null,
+      origem_visitante: dados.origem || null,
+      meta: { sessao: dados.sessao, visitante: dados.visitante, marca: marcaDoLink(), utm: utm, origem: dados.origem || '',
+        aparelho: dados.aparelho, idioma: dados.idioma, idioma_site: (typeof IDIOMA!=='undefined'?IDIOMA:''), fuso: dados.fuso,
+        secao: dados.secao || '', titulo: dados.titulo || '', segundos: dados.segundos, scroll: dados.scroll }
+    });
+    if(navigator.sendBeacon && navigator.sendBeacon(DIVERSITY_METRICAS, new Blob([corpo],{type:'text/plain'}))) return;
+    fetch(DIVERSITY_METRICAS,{method:'POST',body:corpo,mode:'no-cors',keepalive:true}).catch(function(){});
+  }catch(e){}
+}
+/* Até onde a pessoa chegou: passou da capa, seções vistas, cliques de contato e tempo na página */
+/* Eventos só para o Diversity (o painel do Google continua recebendo só visitas e vídeos) */
+function avisarSoDiversity(dados){
+  try{
+    if(navigator.webdriver || /^(file:|http:\/\/localhost)/.test(location.href)) return;
+    dados.visitante = idGuardado('painelVisitante', localStorage);
+    dados.sessao = idGuardado('painelSessao', sessionStorage);
+    dados.fuso = (Intl.DateTimeFormat().resolvedOptions().timeZone)||'';
+    dados.idioma = navigator.language||'';
+    dados.aparelho = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'celular' : 'computador';
+    avisarDiversity(dados);
+  }catch(e){}
+}
+function medirPercurso(){
+  try{
+    var inicio = Date.now(), maxScroll = 0, vistas = {}, passou = false;
+    function porcentagem(){
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      return h > 0 ? Math.min(100, Math.round(window.scrollY / h * 100)) : 100;
+    }
+    window.addEventListener('scroll', function(){
+      maxScroll = Math.max(maxScroll, porcentagem());
+      var capa = document.getElementById('capa');
+      if(!passou && capa && capa.getBoundingClientRect().bottom < window.innerHeight * 0.5){ passou = true; avisarSoDiversity({acao:'capa'}); }
+    }, {passive:true});
+    if('IntersectionObserver' in window){
+      var obs = new IntersectionObserver(function(entradas){
+        entradas.forEach(function(e){
+          var id = e.target.id;
+          if(e.isIntersecting && !vistas[id]){ vistas[id] = true; avisarSoDiversity({acao:'secao', secao:id}); }
+        });
+      }, {threshold:0.35});
+      ['sobre','destaques','nichos','marcas','metricas','contato'].forEach(function(id){ var el = document.getElementById(id); if(el) obs.observe(el); });
+    }
+    document.addEventListener('click', function(ev){
+      var a = ev.target.closest && ev.target.closest('a'); if(!a) return;
+      var h = a.getAttribute('href') || '';
+      if(/wa\.me|whatsapp/i.test(h)) avisarSoDiversity({acao:'whatsapp'});
+      else if(/instagram\.com/i.test(h)) avisarSoDiversity({acao:'instagram'});
+      else if(/^mailto:/i.test(h)) avisarSoDiversity({acao:'contato'});
+    }, true);
+    var saiu = false;
+    function sair(){
+      var seg = Math.round((Date.now() - inicio) / 1000);
+      if(seg < 2) return;
+      avisarSoDiversity({acao:'saida', segundos:seg, scroll:maxScroll});
+    }
+    document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') sair(); });
+    window.addEventListener('pagehide', function(){ if(!saiu){ saiu = true; sair(); } });
   }catch(e){}
 }
 function contarVisita(){
@@ -1287,7 +1366,7 @@ function ligarIdiomas(){
   if(inicial !== 'pt') mudarIdioma(inicial);
 }
 
-document.addEventListener('DOMContentLoaded',function(){ montar(); ligarIdiomas(); contarVisita(); });
+document.addEventListener('DOMContentLoaded',function(){ montar(); ligarIdiomas(); contarVisita(); medirPercurso(); });
 
 /* =========================================================
    DADOS — edite só aqui pra trocar tudo no portfólio

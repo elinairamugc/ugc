@@ -702,6 +702,39 @@ html.cel body{min-width:0;font-size:16px;line-height:1.6}
 .cel .faixa-amarela .btn{width:100%;font-size:15px}
 .cel .explosao{display:none}
 .cel .rodape{padding-bottom:84px}
+/* versão curta: menos rolagem até o contato */
+.cel .sobre,.cel .destaques,.cel .nichos,.cel .marcas-falam,.cel .metricas,.cel .contato{padding-top:42px}
+.cel .marcas-falam,.cel .metricas{padding-bottom:40px}
+.cel .sobre-foto{width:72%;max-width:280px;margin:14px auto 26px}
+.cel .legenda-polaroid{font-size:20px;padding:6px 0 2px}
+.cel .contato-foto,.cel .faixa-amarela{display:none}
+.cel .difs{margin-top:20px}
+.cel .dif{padding:12px 14px;column-gap:12px;grid-template-columns:32px minmax(0,1fr)}
+.cel .dif svg{width:32px;height:32px}
+.cel .dif h4{font-size:15px;margin-bottom:0}
+.cel .dif p{font-size:13.5px;line-height:1.4}
+.cel .criar{margin-top:36px;padding:30px 0 24px}
+.cel .criar-titulo{font-size:31px}
+.cel .criar-mao{margin-top:8px}
+.cel .servico{min-height:0}
+.cel .fila{padding-top:26px}
+.cel .fila-cards .card{flex-basis:min(37vw,180px)}
+.cel .paineis{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:12px calc(var(--gutter) * -1) 0;padding:0 var(--gutter);scroll-padding:0 var(--gutter)}
+.cel .paineis::-webkit-scrollbar{display:none}
+.cel .painel{flex:0 0 84%;scroll-snap-align:start}
+.cel .como-cel{padding-top:40px}
+.cel .como{margin-top:0}
+.cel .como-titulo{font-size:30px;margin:6px 0 14px}
+.cel .etapas{gap:0}
+.cel .etapa{display:block;border-top:1.5px solid var(--verde2);padding:0}
+.cel .etapa:last-child{border-bottom:1.5px solid var(--verde2)}
+.cel .etapa summary{display:flex;align-items:center;gap:12px;min-height:52px;cursor:pointer;list-style:none}
+.cel .etapa summary::-webkit-details-marker{display:none}
+.cel .etapa summary::after{content:"+";margin-left:auto;font-size:24px;font-weight:600;line-height:1}
+.cel .etapa[open] summary::after{content:"–"}
+.cel .etapa summary .etapa-n{align-self:center;min-width:36px}
+.cel .etapa summary h4{margin:0;font-size:16px}
+.cel .etapa p{padding:0 0 16px 46px}
 /* janelas: vídeo, proposta e depoimento */
 .cel .player{padding:14px}
 .cel .player.aberto{flex-direction:column;justify-content:safe center;gap:16px;overflow:auto}
@@ -1127,7 +1160,7 @@ function montar(){
 
   // 2. Sobre mim
   document.getElementById('sobre-foto').innerHTML = foto(D.fotoSobre,'Você no dia a dia, gravando ou editando · midia/sobre.jpg',D.nome+' trabalhando');
-  document.getElementById('sobre-texto').innerHTML = D.sobreTexto.map(function(p){
+  document.getElementById('sobre-texto').innerHTML = (cel ? D.sobreTextoCelular : D.sobreTexto).map(function(p){
     if(p && typeof p==='object'){ // foto no meio do texto
       return '<figure class="foto-texto"><div class="quadro-texto">'+foto(p.foto,'Foto do seu espaço de gravação · '+(p.foto||'midia/estudio.jpg'),p.legenda||'')+'</div>'+(p.legenda?'<figcaption>'+esc(p.legenda)+'</figcaption>':'')+'</figure>';
     }
@@ -1219,6 +1252,17 @@ function montar(){
   document.getElementById('etapas').innerHTML = (D.etapas||[]).map(function(d,i){
     return '<div class="etapa"><span class="etapa-n">'+(i<9?'0':'')+(i+1)+'</span><h4>'+esc(d.titulo)+'</h4><p>'+esc(d.texto)+'</p></div>';
   }).join('');
+  if(cel){
+    document.querySelectorAll('#etapas .etapa').forEach(function(e){
+      var d = document.createElement('details'), s = document.createElement('summary'), p = e.querySelector('p');
+      d.className = 'etapa'; s.appendChild(e.querySelector('.etapa-n')); s.appendChild(e.querySelector('h4')); d.appendChild(s); d.appendChild(p);
+      e.replaceWith(d);
+    });
+    document.querySelectorAll('.criar-titulo br').forEach(function(b){ b.replaceWith(document.createTextNode(' ')); });
+    var passos = document.createElement('div'); passos.className = 'wrap como-cel';
+    passos.appendChild(document.querySelector('.como'));
+    document.getElementById('marcas').before(passos);
+  }
   montarForm(contato);
 
   ligarVideos(document.getElementById('destaques'));
@@ -1676,6 +1720,7 @@ var DADOS = {
   fotoContato: "midia/contato.jpg", // foto da seção Contato da seção Contato
   // Texto do Sobre mim, um parágrafo por linha.
   // Pra colocar uma foto no meio do texto: { foto: "midia/arquivo.jpg", legenda: "texto curto" }
+  sobreTextoCelular: ["Sou venezuelana, vivo em São Paulo e gravo em português e espanhol. Mantenho uma comunidade educacional de creators e levo as novidades do mercado pra sua marca, com entregas rápidas e de qualidade."], // versão curta, só no celular
   sobreTexto: [
     "Sou venezuelana, vivo em São Paulo e o Brasil virou meu segundo lar. Como UGC creator bilíngue, gravo em português e espanhol: são +100 vídeos para +80 marcas, com +7 milhões de views. Mantenho uma comunidade educacional de creators, então vivo por dentro das novidades do mercado e levo isso pra comunicação da sua marca, com entregas rápidas e de qualidade."
   ],
@@ -2047,6 +2092,7 @@ var TRADUCOES = {
     "Espanhol e Português": "Español y Portugués",
     "SOBRE MIM": "SOBRE MÍ",
     "Oie, eu sou a Eli": "¡Hola, soy Eli!",
+    "Sou venezuelana, vivo em São Paulo e gravo em português e espanhol. Mantenho uma comunidade educacional de creators e levo as novidades do mercado pra sua marca, com entregas rápidas e de qualidade.": "Soy venezolana, vivo en São Paulo y grabo en portugués y español. Tengo una comunidad educativa de creators y llevo las novedades del mercado a tu marca, con entregas rápidas y de calidad.",
     "Sou venezuelana, vivo em São Paulo e o Brasil virou meu segundo lar. Como UGC creator bilíngue, gravo em português e espanhol: são +100 vídeos para +80 marcas, com +7 milhões de views. Mantenho uma comunidade educacional de creators, então vivo por dentro das novidades do mercado e levo isso pra comunicação da sua marca, com entregas rápidas e de qualidade.": "Soy venezolana, vivo en São Paulo y Brasil se convirtió en mi segundo hogar. Como UGC creator bilingüe, grabo en portugués y español: más de 100 videos para más de 80 marcas, con más de 7 millones de views. Tengo una comunidad educativa de creators, así que siempre estoy al día con las novedades del mercado y lo llevo a la comunicación de tu marca, con entregas rápidas y de calidad.",
     "Estudo a dor do seu cliente": "Estudio el dolor de tu cliente",
     "Entendo o público e o que trava a compra.": "Entiendo al público y lo que frena la compra.",
@@ -2385,6 +2431,7 @@ var TRADUCOES = {
     "Espanhol e Português": "Spanish and Portuguese",
     "SOBRE MIM": "ABOUT ME",
     "Oie, eu sou a Eli": "Hi, I'm Eli",
+    "Sou venezuelana, vivo em São Paulo e gravo em português e espanhol. Mantenho uma comunidade educacional de creators e levo as novidades do mercado pra sua marca, com entregas rápidas e de qualidade.": "I'm Venezuelan, I live in São Paulo, and I record in Portuguese and Spanish. I run an educational community of creators and bring what's new in the market to your brand, with fast, high-quality delivery.",
     "Sou venezuelana, vivo em São Paulo e o Brasil virou meu segundo lar. Como UGC creator bilíngue, gravo em português e espanhol: são +100 vídeos para +80 marcas, com +7 milhões de views. Mantenho uma comunidade educacional de creators, então vivo por dentro das novidades do mercado e levo isso pra comunicação da sua marca, com entregas rápidas e de qualidade.": "I'm Venezuelan, I live in São Paulo, and Brazil has become my second home. As a bilingual UGC creator, I record in Portuguese and Spanish: 100+ videos for 80+ brands, with 7M+ views. I run an educational community of creators, so I'm always on top of what's new in the market and bring that into your brand's communication, with fast, high-quality delivery.",
     "Estudo a dor do seu cliente": "I study your customer's pain",
     "Entendo o público e o que trava a compra.": "I understand the audience and what blocks the purchase.",

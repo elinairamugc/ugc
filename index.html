@@ -1714,6 +1714,7 @@ var DADOS = {
   ],
   // Uma aba por nicho. titulo · formato · youtube: código do Shorts. descricao: frase opcional embaixo das abas
   // Link que abre direto num nicho: portfolio.elairum.com.br/?c=tech-app (ou ?c=beleza, ?c=haircare, ?c=casa, ?c=multicultural, ?c=autocuidado, ?c=carro-moto, ?c=clips, ?c=achadinhos)
+  // REGRA: vídeo novo entra sempre em PRIMEIRO no nicho dele
   nichos: [
     { nome: "Em espanhol", descricao: "Conteúdo em espanhol para o mercado brasileiro", videos: [
       { titulo: "ArquivoZap", formato: "Demonstração", youtube: "74fK-uTmg-M" },
@@ -1734,20 +1735,20 @@ var DADOS = {
       { titulo: "Nadir", produto: "Copos", formato: "Demonstração", youtube: "srk9-n1Lw0I" },
       { titulo: "ArquivoZap", produto: "App", formato: "Demonstração", youtube: "23uDuwZc_-0" } ] },
     { nome: "Casa", videos: [
+      { titulo: "OMO", produto: "Sabão em pó", formato: "", youtube: "We0uH-AqNbM" },
       { titulo: "Hoomy", produto: "Toalha", formato: "Experiência", youtube: "6C-07AJhj7s" },
       { titulo: "Cama", formato: "Unboxing", youtube: "OUbVade2AEg" },
       { titulo: "Módulo Living-Pad", formato: "Como usar", youtube: "KtFlay1oLGY" },
       { titulo: "Indekes", produto: "Mesa de jantar", formato: "Unboxing", youtube: "Eg--TONQFnM" },
-      { titulo: "Linha perfumada", formato: "", youtube: "sRrQT9P-5tY" },
-      { titulo: "OMO", produto: "Sabão em pó", formato: "", youtube: "We0uH-AqNbM" } ] },
+      { titulo: "Linha perfumada", formato: "", youtube: "sRrQT9P-5tY" } ] },
     { nome: "Beleza", videos: [
+      { titulo: "L'Oréal Paris", produto: "Protetor solar em bastão", formato: "Experiência", youtube: "7kt4HKN9Ryc" },
+      { titulo: "Eudora Siàge", produto: "Shampoo", formato: "Experiência", youtube: "o4aIE7atJXM" },
       { titulo: "Creamy", produto: "Skincare", formato: "Review", youtube: "YRMErvBxqL4" },
       { titulo: "Desodorantes", formato: "Experiência", youtube: "ahmwh_4tp1A" },
       { titulo: "Avon", produto: "Perfume", formato: "Review sensorial", youtube: "zazyyjXLTj4" },
       { titulo: "L'Oréal Paris", produto: "Base", formato: "Depoimento", youtube: "ph7kW40zp-A" },
-      { titulo: "Rejuv", produto: "Suplementos", formato: "Experiência", youtube: "NVlpAj7j3rw" },
-      { titulo: "L'Oréal Paris", produto: "Protetor solar em bastão", formato: "Experiência", youtube: "7kt4HKN9Ryc" },
-      { titulo: "Eudora Siàge", produto: "Shampoo", formato: "Experiência", youtube: "o4aIE7atJXM" } ] },
+      { titulo: "Rejuv", produto: "Suplementos", formato: "Experiência", youtube: "NVlpAj7j3rw" } ] },
     { nome: "Haircare", videos: [
       { titulo: "Pantene", produto: "Sérum", formato: "Depoimento", youtube: "xCfX2qKHkL8" },
       { titulo: "Rejuv", produto: "Suplemento", formato: "Anúncio", youtube: "dX47ADHlugE" },
@@ -1773,9 +1774,9 @@ var DADOS = {
       { titulo: "Supremacy WW3", formato: "B-roll", youtube: "CzRDigU16N0" },
       { titulo: "Supremacy WW3", formato: "B-roll", youtube: "278sWdpDhTA" } ] },
     { nome: "Achadinhos", videos: [
-      { titulo: "Iluminação", formato: "", youtube: "jFfyMXvhK9w" },
       { titulo: "Liquidificador", formato: "Magalu", youtube: "u_7SiWIc4pE" },
-      { titulo: "Microfone sem fio", formato: "", youtube: "YTAQw6ChRqE" } ] }
+      { titulo: "Microfone sem fio", formato: "", youtube: "YTAQw6ChRqE" },
+      { titulo: "Iluminação", formato: "", youtube: "jFfyMXvhK9w" } ] }
   ],
   // Depoimentos REAIS das marcas. Nunca invente: deixe "" até ter a frase ou o print.
   // texto: a frase · marca: nome da marca · detalhe: contexto (qual vídeo, qual resultado) · print: imagem opcional (ex.: midia/print-dove.jpg)
